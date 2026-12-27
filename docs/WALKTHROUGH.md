@@ -1,6 +1,6 @@
 # Engineering Walkthrough & Technical Proof — MCP Agent Watchdog
 
-This walkthrough presents sanitized technical contracts, live watchdog telemetry samples, honest paper-trading and Codex A/B evaluation numbers, and verification gate outputs.
+This walkthrough presents sanitized technical contracts, live watchdog telemetry samples, honest paper-trading journal numbers, and verification gate outputs.
 
 ---
 
@@ -86,28 +86,13 @@ Every `5s` (accelerating to `1s` near stops), the deterministic watchdog appends
 
 ---
 
-## 3. Honest Paper-Trading & Codex A/B Evaluation Results
+## 3. Honest Paper-Trading Journal Snapshot
 
-All results below are **paper-trading only**. Neither the broker paper journal nor the controlled `$100` A/B forward harness has achieved positive net realized P&L yet — which is exactly why `paper_only: true` remains locked.
+All results below are **paper-trading only**. The broker paper journal has not achieved positive net realized P&L yet — which is why `paper_only: true` remains locked.
 
-### Broker Paper Journal Snapshot
 - **Journal Records:** `58` paper trades (`52` closed), `51` equity snapshots.
-- **Realized Paper P&L:** **`-$299.83`** (net negative).
+- **Realized Paper P&L:** **`-$299.83`** (net negative, `$121.90` modeled fees).
 - **Key Diagnostic Findings:** Post-trade MFE/MAE auto-audits exposed stop-breach clustering on volatile pairs, fee drag on short holding windows (`16–19 bps` round-trip), and simulator trailing-stop mismatches — directly driving the shift to wider `1.2x–1.5x` 1h ATR trails, maker-entry planning, and Python-enforced ratchets.
-
-### Controlled `$100` Forward A/B Checkpoint (Rules vs. OpenAI Codex)
-
-| Metric | Rules Bot (`5m` scan) | OpenAI Codex (`15m` review) |
-| :--- | ---: | ---: |
-| **Marked Equity (from `$100.00`)** | `$97.48` | `$98.72` (`+$1.24` relative) |
-| **Realized Paper P&L (after modeled costs)** | `-$2.47` | `-$1.15` (both net negative) |
-| **Closed Trades (Wins / Losses)** | `24` (`3W / 21L`) | `12` (`2W / 10L`) |
-| **Win Rate / Profit Factor** | `12.5%` / `0.14` | `16.7%` / `0.28` |
-| **Exits (Target / Stop / Time-Limit)** | `0 / 15 / 9` | `1 / 9 / 2` |
-| **Scan or Review Cycles / Web Searches** | `181` scans / `0` | `59` reviews / `15` searches |
-| **Quote Gaps / Failed Polls (`15s` loop)** | `0 / 0` | `0 / 0` |
-
-**Takeaway:** Across this early small sample, Codex lost less than the deterministic rules baseline and logged the only `+2%` net target exit, while both systems remained net negative and skewed long (`34/36` closed trades). Keeping the harness running on isolated `systemd` services with separate AI-cost ledgers prevents premature deployment of an unprofitable strategy.
 
 ---
 
@@ -116,11 +101,7 @@ All results below are **paper-trading only**. Neither the broker paper journal n
 ```text
 # Core MCP Server & Watchdog Suite (30,423 LOC: 19,162 src + 11,261 tests)
 $ uv run pytest -q
-351 passed in 8.4s
-
-# Controlled A/B Forward Evaluation Harness (Rules vs. OpenAI Codex)
-$ uv run pytest -q
-107 passed in 3.9s
+351 passed in 7.3s
 
 # Static Analysis & Architecture Caps
 $ uv run ruff check src tests
