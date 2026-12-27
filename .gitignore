@@ -1,0 +1,26 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Secrets & Environment
+.env
+.env.*
+*.pem
+*.key
+
+# Local Data, Ledgers & Artifacts (never commit in showcase)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.jsonl
+*.svg
+data/
+logs/
+dist/
+.venv/
+__pycache__/
