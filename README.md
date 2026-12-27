@@ -5,7 +5,56 @@
 
 An event-driven Python 3.12 Model Context Protocol (MCP) tool suite (`57` stdio tools, `30,423` LOC) paired with a zero-token `5s` adaptive monitoring watchdog, a pure-SVG LAN phone dashboard, a blind-replay evaluation harness, and a SQLite trade and AI-cost ledger.
 
-![MCP Watchdog Architecture](assets/01_mcp_watchdog_architecture.png)
+```mermaid
+flowchart LR
+    subgraph AI["1. On-Demand AI Agent & Evals"]
+        AG["Google Antigravity MCP Client<br/>1-Call quick_triage & desk_digest<br/>Zero Polling Spend on Calm Cycles"]
+        EVAL["Blind-Replay & Auto-Auditor<br/>70/30 IS/OOS Walk-Forward<br/>Post-Trade MFE/MAE & 2h Drift"]
+    end
+
+    subgraph MCP["2. 57-Tool MCP Server & Guardrails (Python 3.12)"]
+        RISK["Pre-Trade Risk Gate<br/>Fee/Funding Veto · L2 Slippage<br/>Macro Blackout · paper_only: true"]
+        CB["Circuit Breaker<br/>2 Losses -> 0.5x Size<br/>3+ Losses / -2.0% DD -> Halt"]
+        RATCH["Trailing-Stop & 4-Stage Ratchet<br/>50/50 TP1 · 1.2x-1.5x ATR<br/>Monotonic Floor + 0-100 Score"]
+        FEEDS["Zero-Key Public REST Feeds<br/>Hyperliquid /info · OKX/Bybit OI<br/>Macro Calendar & News Lanes"]
+    end
+
+    subgraph WATCH["3. Zero-Token 5s Watchdog & LAN UI ($0 LLM)"]
+        LOOP["Adaptive Polling Doorbell<br/>5s Calm / 2s Warm / 1s Turbo<br/>Emits wake_events.jsonl"]
+        DASH["Pure-SVG LAN Phone Dashboard<br/>0.0.0.0:8787 · 3.5s Refresh<br/>Zero External CDN Assets"]
+    end
+
+    subgraph STORE["4. Persistent SQLite Ledgers"]
+        DB[("SQLite Paper & AI Cost Ledger<br/>58 Paper Trades · 51 Snapshots<br/>true_net_pnl = net_pnl - llm_cost")]
+    end
+
+    AG <-->|"Stdio JSON-RPC (57 Tools)"| RISK
+    RISK --> CB --> RATCH
+    FEEDS --> RISK
+    FEEDS --> LOOP
+    LOOP -->|"High-Signal Wake Event"| AG
+    LOOP --> RATCH
+    LOOP --> DASH
+    RATCH --> DB
+    EVAL <--> DB
+
+    classDef ai fill:#3b1f5e,stroke:#c084fc,color:#f8fafc,stroke-width:2px
+    classDef mcp fill:#1e3a5f,stroke:#60a5fa,color:#f8fafc,stroke-width:2px
+    classDef guard fill:#5c340a,stroke:#fbbf24,color:#f8fafc,stroke-width:2px
+    classDef watch fill:#14453d,stroke:#34d399,color:#f8fafc,stroke-width:2px
+    classDef store fill:#1e293b,stroke:#94a3b8,color:#f8fafc,stroke-width:2px
+
+    class AG,EVAL ai
+    class RISK,RATCH,FEEDS mcp
+    class CB guard
+    class LOOP,DASH watch
+    class DB store
+
+    style AI fill:none,stroke:#c084fc,stroke-width:2px,stroke-dasharray:5 5
+    style MCP fill:none,stroke:#60a5fa,stroke-width:2px,stroke-dasharray:5 5
+    style WATCH fill:none,stroke:#34d399,stroke-width:2px,stroke-dasharray:5 5
+    style STORE fill:none,stroke:#94a3b8,stroke-width:2px,stroke-dasharray:5 5
+```
 
 ---
 

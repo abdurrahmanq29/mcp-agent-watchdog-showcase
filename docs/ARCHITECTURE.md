@@ -35,14 +35,28 @@ Because local proxies can reject WebSockets (`HTTP 403`), the watchdog runs clea
 
 ```mermaid
 flowchart TD
-    POLL["REST Mark & Candle Poll (5s calm / 2s warm / 1s turbo)"] --> STOP{"Hard-Stop or Trail Breached?"}
-    STOP -- Yes --> WAKE["Emit TRIPWIRE_WAKE_LLM to data/wake_events.jsonl"]
-    STOP -- No --> RATCHET["Update 4-Stage Profit Ratchet & Continuation Score (0-100)"]
+    POLL["REST Mark & Candle Poll<br/>(5s calm / 2s warm / 1s turbo)"] --> STOP{"Hard-Stop or Trail Breached?"}
+    STOP -->|"Yes"| WAKE["Emit TRIPWIRE_WAKE_LLM<br/>to data/wake_events.jsonl"]
+    STOP -->|"No"| RATCHET["Update 4-Stage Profit Ratchet<br/>& Continuation Score (0-100)"]
     RATCHET --> STALL{"15m Stall or Exhaustion Streak?"}
-    STALL -- Yes --> WAKE
-    STALL -- No --> TELEM["Append 240-Point Snapshot to watchdog_telemetry.jsonl"]
-    TELEM --> DASH["Serve Pure-SVG LAN Phone Dashboard (3.5s cache)"]
-    WAKE --> AI["Wake AI Agent -> 1-Call quick_triage MCP Tool"]
+    STALL -->|"Yes"| WAKE
+    STALL -->|"No"| TELEM["Append 240-Point Snapshot<br/>to watchdog_telemetry.jsonl"]
+    TELEM --> DASH["Serve Pure-SVG LAN Phone Dashboard<br/>(0.0.0.0:8787 · 3.5s Cache)"]
+    WAKE --> AI["Wake AI Agent -> 1-Call quick_triage<br/>MCP Tool Payload"]
+
+    classDef watch fill:#14453d,stroke:#34d399,color:#f8fafc,stroke-width:2px
+    classDef dec fill:#5c340a,stroke:#fbbf24,color:#f8fafc,stroke-width:2px
+    classDef wake fill:#5c1926,stroke:#fb7185,color:#f8fafc,stroke-width:2px
+    classDef ai fill:#3b1f5e,stroke:#c084fc,color:#f8fafc,stroke-width:2px
+    classDef ui fill:#1e3a5f,stroke:#60a5fa,color:#f8fafc,stroke-width:2px
+    classDef store fill:#1e293b,stroke:#94a3b8,color:#f8fafc,stroke-width:2px
+
+    class POLL,RATCHET watch
+    class STOP,STALL dec
+    class WAKE wake
+    class AI ai
+    class DASH ui
+    class TELEM store
 ```
 
 - **State Durability:** Live ratchet state writes atomically to `data/ratchet_live_state.json`; telemetry streams to `data/watchdog_telemetry.jsonl`; wake triggers append to `data/wake_events.jsonl`.
